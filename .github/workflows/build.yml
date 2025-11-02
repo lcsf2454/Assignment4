@@ -1,0 +1,35 @@
+name: Build and Test Flask App
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Create .env from GitHub Secrets
+        run: |
+          echo "APP_MESSAGE=${{ secrets.APP_MESSAGE }}" >> .env
+          echo "APP_HEALTH=${{ secrets.APP_HEALTH }}" >> .env
+
+      - name: Debug .env
+        run: cat .env
+
+      - name: Build Docker image
+        run: docker build -t assignment4-app .
+
+      - name: Run container
+        run: docker run -d -p 5000:5000 --env-file .env assignment4-app
+
+      - name: Verify container is running
+        run: docker ps
